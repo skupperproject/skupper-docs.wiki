@@ -1,0 +1,1 @@
+Skupper uses the [Qpid Dispatch Router](https://qpid.apache.org/components/dispatch-router/index.html) to allows services communicate across the [[service network]].
