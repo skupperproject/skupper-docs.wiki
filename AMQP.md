@@ -1,0 +1,1 @@
+AMQP is a messaging protocol, see the [specification](http://docs.oasis-open.org/amqp/core/v1.0/amqp-core-complete-v1.0.pdf) for more information.
