@@ -1,5 +1,4 @@
 :toc:
-
 [id=init]
 == The skupper 'init' option
 // tag::init[]
@@ -16,8 +15,9 @@ Flags:
       --console-auth string                  Authentication mode for console(s). One of: 'openshift', 'internal', 'unsecured'
       --console-user string                  Skupper console user. Valid only when --console-auth=internal
       --console-password string              Skupper console user. Valid only when --console-auth=internal
-      --ingress string                       Setup Skupper ingress to one of: [loadbalancer|route|none]. If not specified route is used when available, otherwise loadbalancer is used.
-      --console-ingress string               Determines if/how console is exposed outside cluster. If not specified uses value of --ingress. One of: [loadbalancer|route|none].
+      --ingress string                       Setup Skupper ingress to one of: [loadbalancer|route|nodeport|nginx-ingress-v1|none]. If not specified route is used when available, otherwise loadbalancer is used.
+      --console-ingress string               Determines if/how console is exposed outside cluster. If not specified uses value of --ingress. One of: [loadbalancer|route|nodeport|nginx-ingress-v1|none].
+      --ingress-host string                  Hostname by which the ingress proxy can be reached
       --router-mode string                   Skupper router-mode (default "interior")
       --annotations strings                  Annotations to add to skupper pods
       --labels strings                       Labels to add to skupper pods
@@ -30,11 +30,13 @@ Flags:
       --router-node-selector string          Node selector to control placement of router pods
       --router-pod-affinity string           Pod affinity label matches to control placement of router pods
       --router-pod-antiaffinity string       Pod antiaffinity label matches to control placement of router pods
+      --router-ingress-host string           Host through which node is accessible when using nodeport as ingress.
       --controller-cpu string                CPU request for controller pods
       --controller-memory string             Memory request for controller pods
       --controller-node-selector string      Node selector to control placement of controller pods
       --controller-pod-affinity string       Pod affinity label matches to control placement of controller pods
       --controller-pod-antiaffinity string   Pod antiaffinity label matches to control placement of controller pods
+      --controller-ingress-host string       Host through which node is accessible when using nodeport as ingress.
   -h, --help                                 help for init
 
 Global Flags:
@@ -53,8 +55,12 @@ Usage:
   skupper token create <output-token-file> [flags]
 
 Flags:
-  -h, --help          help for create
-      --name string   Provide a specific identity as which connecting skupper installation will be authenticated (default "skupper")
+      --expiry duration     Expiration time for claim (only valid if --token-type=claim) (default 15m0s)
+  -h, --help                help for create
+      --name string         Provide a specific identity as which connecting skupper installation will be authenticated (default "skupper")
+  -p, --password string     A password for the claim (only valid if --token-type=claim). If not specified one will be generated.
+  -t, --token-type string   Type of token to create. Valid options are 'claim' or 'cert' (default "claim")
+      --uses int            Number of uses for which claim will be valid (only valid if --token-type=claim) (default 1)
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -136,7 +142,7 @@ Usage:
 
 Flags:
   -h, --help       help for status
-      --wait int   The number of seconds to wait for connections to become active (default 1)
+      --wait int   The number of seconds to wait for connections to become active
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -376,7 +382,7 @@ Global Flags:
 == The skupper 'update' option
 // tag::update[]
 ----
-Update the skupper site to 0c3afc7
+Update the skupper site to 78c70dd
 
 Usage:
   skupper update [flags]
@@ -395,10 +401,10 @@ Global Flags:
 == The skupper 'debug dump' option
 // tag::debugdump[]
 ----
-Collect and save skupper logs, config, etc.
+Collect and store skupper logs, config, etc. to compressed archive file
 
 Usage:
-  skupper debug dump <filename> [flags]
+  skupper debug dump <filename>.tar.gz [flags]
 
 Flags:
   -h, --help   help for dump
