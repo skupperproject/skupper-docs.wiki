@@ -1,3 +1,4 @@
+- build :: Building skupper involves a cli and some images, see [[building]].
 - gilligan :: The [project](https://github.com/skupperproject/gilligan) for the Skupper user interface. See [[cli]].
 - operator :: The [project](https://github.com/skupperproject/skupper-operator) for configuring Skupper using custom resources.
 - protocol adapter :: The technique of translating HTTP/TCP/etc to [[AMQP]] messages for transport across the [[service network]].
