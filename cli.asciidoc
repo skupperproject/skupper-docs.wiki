@@ -382,7 +382,7 @@ Global Flags:
 == The skupper 'update' option
 // tag::update[]
 ----
-Update the skupper site to 78c70dd
+Update the skupper site to 607ec65-modified
 
 Usage:
   skupper update [flags]
@@ -451,121 +451,124 @@ Global Flags:
   -n, --namespace string    The Kubernetes namespace to use
 ----
 // end::version[]
-[id=proxy]
-== The skupper 'proxy' option
-// tag::proxy[]
+[id=gateway]
+== The skupper 'gateway' option
+// tag::gateway[]
 ----
-Manage skupper proxy definitions
+Manage skupper gateway definitions
 
 Usage:
-  skupper proxy [command]
+  skupper gateway [command]
 
 Available Commands:
-  bind        Bind a service process via proxy to a skupper service
-  delete      Remove the proxy definition and stop local instance if running
-  download    Download a proxy definition
-  expose      Expose a service process via proxy through a skupper address
-  forward     Forward a service address via proxy to the skupper network
-  init        Initialize a proxy to link to the skupper network
-  status      Report the status of a proxy for the current skupper site
-  unbind      Unbind the service process from the skupper network
-  unexpose    Unexpose a service process previously exposed via proxy through a skupper address
-  unforward   Stop forwarding a service address via proxy to the skupper network
+  bind        Bind a process to the skupper network
+  delete      Stop the gateway instance and remove the definition
+  download    Download a gateway definition
+  expose      Expose a process to the skupper network (ensure gateway and cluster service)
+  forward     Forward an address to the skupper network
+  init        Initialize a gateway to the skupper network
+  status      Report the status of a gateway to the current skupper site
+  unbind      Unbind a process from the skupper network
+  unexpose    Unexpose a process previously exposed to the skupper network
+  unforward   Stop forwarding an address to the skupper network
 
 Flags:
-  -h, --help   help for proxy
+  -h, --help   help for gateway
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 
-Use "skupper proxy [command] --help" for more information about a command.
+Use "skupper gateway [command] --help" for more information about a command.
 ----
-// end::proxy[]
-[id=proxybind]
-== The skupper 'proxy bind' option
-// tag::proxybind[]
+// end::gateway[]
+[id=gatewaybind]
+== The skupper 'gateway bind' option
+// tag::gatewaybind[]
 ----
-Bind a service process via proxy to a skupper service
+Bind a process to the skupper network
 
 Usage:
-  skupper proxy bind <proxy-name> <address> <host> <port> [flags]
+  skupper gateway bind <address> <host> <port> [flags]
 
 Flags:
   -h, --help              help for bind
-      --protocol string   The protocol to proxy (tcp, http or http2). (default "tcp")
+      --name string       The name of the gateway to bind service
+      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxybind[]
-[id=proxydelete]
-== The skupper 'proxy delete' option
-// tag::proxydelete[]
+// end::gatewaybind[]
+[id=gatewaydelete]
+== The skupper 'gateway delete' option
+// tag::gatewaydelete[]
 ----
-Remove the proxy definition and stop local instance if running
+Stop the gateway instance and remove the definition
 
 Usage:
-  skupper proxy delete <name> [flags]
+  skupper gateway delete [flags]
 
 Flags:
-  -h, --help   help for delete
+  -h, --help          help for delete
+      --name string   The name of gateway definition to remove
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxydelete[]
-[id=proxydownload]
-== The skupper 'proxy download' option
-// tag::proxydownload[]
+// end::gatewaydelete[]
+[id=gatewaydownload]
+== The skupper 'gateway download' option
+// tag::gatewaydownload[]
 ----
-Download a proxy definition
+Download a gateway definition
 
 Usage:
-  skupper proxy download <name> <output-path> [flags]
+  skupper gateway download <output-path> [flags]
 
 Flags:
-  -h, --help   help for download
+  -h, --help          help for download
+      --name string   The name of gateway definition to downloa
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxydownload[]
-[id=proxyexpose]
-== The skupper 'proxy expose' option
-// tag::proxyexpose[]
+// end::gatewaydownload[]
+[id=gatewayexpose]
+== The skupper 'gateway expose' option
+// tag::gatewayexpose[]
 ----
-Expose a service process via proxy through a skupper address
+Expose a process to the skupper network (ensure gateway and cluster service)
 
 Usage:
-  skupper proxy expose <address> <host> <port> [flags]
+  skupper gateway expose <address> <host> <port> [flags]
 
 Flags:
   -h, --help              help for expose
       --name string       The name of external service to create. Defaults to service address value
-      --protocol string   The protocol to proxy (tcp, http or http2). (default "tcp")
+      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxyexpose[]
-[id=proxyforward]
-== The skupper 'proxy forward' option
-// tag::proxyforward[]
+// end::gatewayexpose[]
+[id=gatewayforward]
+== The skupper 'gateway forward' option
+// tag::gatewayforward[]
 ----
-Forward a service address via proxy to the skupper network
+Forward an address to the skupper network
 
 Usage:
-  skupper proxy forward <proxy-name> <address> <port> [flags]
+  skupper gateway forward <address> <port> [flags]
 
 Flags:
       --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
@@ -573,41 +576,42 @@ Flags:
   -h, --help               help for forward
       --loopback           Forward from loopback only
       --mapping string     The mapping in use for this service address (currently one of tcp or http) (default "tcp")
+      --name string        The name of the gateway to service forward
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxyforward[]
-[id=proxyinit]
-== The skupper 'proxy init' option
-// tag::proxyinit[]
+// end::gatewayforward[]
+[id=gatewayinit]
+== The skupper 'gateway init' option
+// tag::gatewayinit[]
 ----
-Initialize a proxy to link to the skupper network
+Initialize a gateway to the skupper network
 
 Usage:
-  skupper proxy init [flags]
+  skupper gateway init [flags]
 
 Flags:
-  -h, --help          help for init
-      --name string   The name of proxy definition
-      --start-proxy   Start local proxy instance (default true)
+      --downloadonly   Gateway definition to be downloaded only (e.g. will not be started)
+  -h, --help           help for init
+      --name string    The name of the gateway definition
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxyinit[]
-[id=proxystatus]
-== The skupper 'proxy status' option
-// tag::proxystatus[]
+// end::gatewayinit[]
+[id=gatewaystatus]
+== The skupper 'gateway status' option
+// tag::gatewaystatus[]
 ----
-Report the status of a proxy for the current skupper site
+Report the status of a gateway to the current skupper site
 
 Usage:
-  skupper proxy status <proxy-name> [flags]
+  skupper gateway status <gateway-name> [flags]
 
 Flags:
   -h, --help   help for status
@@ -617,60 +621,83 @@ Global Flags:
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxystatus[]
-[id=proxyunbind]
-== The skupper 'proxy unbind' option
-// tag::proxyunbind[]
+// end::gatewaystatus[]
+[id=gatewayunbind]
+== The skupper 'gateway unbind' option
+// tag::gatewayunbind[]
 ----
-Unbind the service process from the skupper network
+Unbind a process from the skupper network
 
 Usage:
-  skupper proxy unbind <proxy-name> <address> [flags]
+  skupper gateway unbind <address> [flags]
 
 Flags:
   -h, --help              help for unbind
-      --protocol string   The protocol to proxy (tcp, http or http2). (default "tcp")
+      --name string       The name of the gateway to unbind service
+      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxyunbind[]
-[id=proxyunexpose]
-== The skupper 'proxy unexpose' option
-// tag::proxyunexpose[]
+// end::gatewayunbind[]
+[id=gatewayunexpose]
+== The skupper 'gateway unexpose' option
+// tag::gatewayunexpose[]
 ----
-Unexpose a service process previously exposed via proxy through a skupper address
+Unexpose a process previously exposed to the skupper network
 
 Usage:
-  skupper proxy unexpose <name> <address> [flags]
+  skupper gateway unexpose <address> [flags]
 
 Flags:
-  -h, --help   help for unexpose
+      --delete-if-last   Delete the gateway if no services remain (default true)
+  -h, --help             help for unexpose
+      --name string      The name of the service process to unexpose
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxyunexpose[]
-[id=proxyunforward]
-== The skupper 'proxy unforward' option
-// tag::proxyunforward[]
+// end::gatewayunexpose[]
+[id=gatewayunforward]
+== The skupper 'gateway unforward' option
+// tag::gatewayunforward[]
 ----
-Stop forwarding a service address via proxy to the skupper network
+Stop forwarding an address to the skupper network
 
 Usage:
-  skupper proxy unforward <proxy-name> <address> [flags]
+  skupper gateway unforward <address> [flags]
 
 Flags:
   -h, --help              help for unforward
-      --protocol string   The protocol to proxy (tcp, http or http2). (default "tcp")
+      --name string       The name of the gateway to disable service forward
+      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::proxyunforward[]
+// end::gatewayunforward[]
+[id=revoke-access]
+== The skupper 'revoke-access' option
+// tag::revoke-access[]
+----
+This will invalidate all previously issued tokens and require that all
+links to this site be re-established with new tokens.
+
+Usage:
+  skupper revoke-access [flags]
+
+Flags:
+  -h, --help   help for revoke-access
+
+Global Flags:
+  -c, --context string      The kubeconfig context to use
+      --kubeconfig string   Path to the kubeconfig file to use
+  -n, --namespace string    The Kubernetes namespace to use
+----
+// end::revoke-access[]
