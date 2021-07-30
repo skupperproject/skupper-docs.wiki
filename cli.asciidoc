@@ -49,7 +49,7 @@ Global Flags:
 == The skupper 'token create' option
 // tag::tokencreate[]
 ----
-Create a connection token.  The 'link create' command uses the token to establish a link from a remote Skupper site.
+Create a token.  The 'link create' command uses the token to establish a link from a remote Skupper site.
 
 Usage:
   skupper token create <output-token-file> [flags]
@@ -78,7 +78,7 @@ Usage:
   skupper link [command]
 
 Available Commands:
-  create      Links this skupper installation to that which issued the specified connectionToken
+  create      Links this skupper installation to that which issued the specified token
   delete      Remove specified link
   status      Check whether a link to another Skupper site is active
 
@@ -97,15 +97,15 @@ Use "skupper link [command] --help" for more information about a command.
 == The skupper 'link create' option
 // tag::linkcreate[]
 ----
-Links this skupper installation to that which issued the specified connectionToken
+Links this skupper installation to that which issued the specified token
 
 Usage:
   skupper link create <input-token-file> [flags]
 
 Flags:
-      --cost int32    Specify a cost for this connection. (default 1)
+      --cost int32    Specify a cost for this link. (default 1)
   -h, --help          help for create
-      --name string   Provide a specific name for the connection (used when removing it with disconnect)
+      --name string   Provide a specific name for the link (used when deleting it)
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -138,11 +138,11 @@ Global Flags:
 Check whether a link to another Skupper site is active
 
 Usage:
-  skupper link status [<connection-name>] [flags]
+  skupper link status [<link-name>] [flags]
 
 Flags:
   -h, --help       help for status
-      --wait int   The number of seconds to wait for connections to become active
+      --wait int   The number of seconds to wait for links to become active
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -191,7 +191,7 @@ Available Commands:
   bind        Bind a target to a service
   create      Create a skupper service
   delete      Delete a skupper service
-  status      List services exposed over the Skupper network
+  status      List services exposed over the service network
   unbind      Unbind a target from a service
 
 Flags:
@@ -268,7 +268,7 @@ Global Flags:
 == The skupper 'service status' option
 // tag::servicestatus[]
 ----
-List services exposed over the Skupper network
+List services exposed over the service network
 
 Usage:
   skupper service status [flags]
@@ -382,7 +382,7 @@ Global Flags:
 == The skupper 'update' option
 // tag::update[]
 ----
-Update the skupper site to 607ec65-modified
+Update the skupper site to 7109497-modified
 
 Usage:
   skupper update [flags]
@@ -461,16 +461,16 @@ Usage:
   skupper gateway [command]
 
 Available Commands:
-  bind        Bind a process to the skupper network
+  bind        Bind a process to the service network
   delete      Stop the gateway instance and remove the definition
-  download    Download a gateway definition
-  expose      Expose a process to the skupper network (ensure gateway and cluster service)
-  forward     Forward an address to the skupper network
-  init        Initialize a gateway to the skupper network
+  download    Download a gateway definition to a directory
+  expose      Expose a process to the service network (ensure gateway and cluster service)
+  forward     Forward an address to the service network
+  init        Initialize a gateway to the service network
   status      Report the status of a gateway to the current skupper site
-  unbind      Unbind a process from the skupper network
-  unexpose    Unexpose a process previously exposed to the skupper network
-  unforward   Stop forwarding an address to the skupper network
+  unbind      Unbind a process from the service network
+  unexpose    Unexpose a process previously exposed to the service network
+  unforward   Stop forwarding an address to the service network
 
 Flags:
   -h, --help   help for gateway
@@ -487,7 +487,7 @@ Use "skupper gateway [command] --help" for more information about a command.
 == The skupper 'gateway bind' option
 // tag::gatewaybind[]
 ----
-Bind a process to the skupper network
+Bind a process to the service network
 
 Usage:
   skupper gateway bind <address> <host> <port> [flags]
@@ -526,14 +526,14 @@ Global Flags:
 == The skupper 'gateway download' option
 // tag::gatewaydownload[]
 ----
-Download a gateway definition
+Download a gateway definition to a directory
 
 Usage:
   skupper gateway download <output-path> [flags]
 
 Flags:
   -h, --help          help for download
-      --name string   The name of gateway definition to downloa
+      --name string   The name of gateway definition to download
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -545,7 +545,7 @@ Global Flags:
 == The skupper 'gateway expose' option
 // tag::gatewayexpose[]
 ----
-Expose a process to the skupper network (ensure gateway and cluster service)
+Expose a process to the service network (ensure gateway and cluster service)
 
 Usage:
   skupper gateway expose <address> <host> <port> [flags]
@@ -565,7 +565,7 @@ Global Flags:
 == The skupper 'gateway forward' option
 // tag::gatewayforward[]
 ----
-Forward an address to the skupper network
+Forward an address to the service network
 
 Usage:
   skupper gateway forward <address> <port> [flags]
@@ -588,7 +588,7 @@ Global Flags:
 == The skupper 'gateway init' option
 // tag::gatewayinit[]
 ----
-Initialize a gateway to the skupper network
+Initialize a gateway to the service network
 
 Usage:
   skupper gateway init [flags]
@@ -626,7 +626,7 @@ Global Flags:
 == The skupper 'gateway unbind' option
 // tag::gatewayunbind[]
 ----
-Unbind a process from the skupper network
+Unbind a process from the service network
 
 Usage:
   skupper gateway unbind <address> [flags]
@@ -646,7 +646,7 @@ Global Flags:
 == The skupper 'gateway unexpose' option
 // tag::gatewayunexpose[]
 ----
-Unexpose a process previously exposed to the skupper network
+Unexpose a process previously exposed to the service network
 
 Usage:
   skupper gateway unexpose <address> [flags]
@@ -666,7 +666,7 @@ Global Flags:
 == The skupper 'gateway unforward' option
 // tag::gatewayunforward[]
 ----
-Stop forwarding an address to the skupper network
+Stop forwarding an address to the service network
 
 Usage:
   skupper gateway unforward <address> [flags]
