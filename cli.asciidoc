@@ -12,6 +12,7 @@ Usage:
 Flags:
       --site-name string                     Provide a specific name for this skupper installation
       --enable-console                       Enable skupper console (default true)
+      --create-network-policy                Create network policy to restrict access to skupper services exposed through this site to current pods in namespace
       --console-auth string                  Authentication mode for console(s). One of: 'openshift', 'internal', 'unsecured'
       --console-user string                  Skupper console user. Valid only when --console-auth=internal
       --console-password string              Skupper console user. Valid only when --console-auth=internal
@@ -27,12 +28,16 @@ Flags:
       --router-debug-mode string             Enable debug mode for router ('valgrind' or 'gdb' are valid values)
       --router-cpu string                    CPU request for router pods
       --router-memory string                 Memory request for router pods
+      --router-cpu-limit string              CPU limit for router pods
+      --router-memory-limit string           Memory limit for router pods
       --router-node-selector string          Node selector to control placement of router pods
       --router-pod-affinity string           Pod affinity label matches to control placement of router pods
       --router-pod-antiaffinity string       Pod antiaffinity label matches to control placement of router pods
       --router-ingress-host string           Host through which node is accessible when using nodeport as ingress.
       --controller-cpu string                CPU request for controller pods
       --controller-memory string             Memory request for controller pods
+      --controller-cpu-limit string          CPU limit for controller pods
+      --controller-memory-limit string       Memory limit for controller pods
       --controller-node-selector string      Node selector to control placement of controller pods
       --controller-pod-affinity string       Pod affinity label matches to control placement of controller pods
       --controller-pod-antiaffinity string   Pod antiaffinity label matches to control placement of controller pods
@@ -163,14 +168,16 @@ Flags:
       --address string                  The Skupper address to expose
       --headless                        Expose through a headless service (valid only for a statefulset target)
   -h, --help                            help for expose
-      --port int                        The port to expose on
+      --port ints                       The ports to expose on
       --protocol string                 The protocol to proxy (tcp, http, or http2) (default "tcp")
       --proxy-cpu string                CPU request for router pods
+      --proxy-cpu-limit string          CPU limit for router pods
       --proxy-memory string             Memory request for router pods
+      --proxy-memory-limit string       Memory limit for router pods
       --proxy-node-selector string      Node selector to control placement of router pods
       --proxy-pod-affinity string       Pod affinity label matches to control placement of router pods
       --proxy-pod-antiaffinity string   Pod antiaffinity label matches to control placement of router pods
-      --target-port int                 The port to target on pods
+      --target-port strings             The ports to target on pods
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -191,6 +198,7 @@ Available Commands:
   bind        Bind a target to a service
   create      Create a skupper service
   delete      Delete a skupper service
+  label       Manage service labels
   status      List services exposed over the service network
   unbind      Unbind a target from a service
 
@@ -215,9 +223,9 @@ Usage:
   skupper service bind <service-name> <target-type> <target-name> [flags]
 
 Flags:
-  -h, --help              help for bind
-      --protocol string   The protocol to proxy (tcp, http or http2).
-      --target-port int   The port the target is listening on.
+  -h, --help                  help for bind
+      --protocol string       The protocol to proxy (tcp, http or http2).
+      --target-port strings   The port the target is listening on (you can also use colon to map source-port to a target-port).
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -232,7 +240,7 @@ Global Flags:
 Create a skupper service
 
 Usage:
-  skupper service create <name> <port> [flags]
+  skupper service create <name> <port...> [flags]
 
 Flags:
       --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
@@ -274,7 +282,8 @@ Usage:
   skupper service status [flags]
 
 Flags:
-  -h, --help   help for status
+  -h, --help          help for status
+      --show-labels   show service labels
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -382,7 +391,7 @@ Global Flags:
 == The skupper 'update' option
 // tag::update[]
 ----
-Update the skupper site to 7109497-modified
+Update the skupper site to e432c30-modified
 
 Usage:
   skupper update [flags]
@@ -461,16 +470,17 @@ Usage:
   skupper gateway [command]
 
 Available Commands:
-  bind        Bind a process to the service network
-  delete      Stop the gateway instance and remove the definition
-  download    Download a gateway definition to a directory
-  expose      Expose a process to the service network (ensure gateway and cluster service)
-  forward     Forward an address to the service network
-  init        Initialize a gateway to the service network
-  status      Report the status of a gateway to the current skupper site
-  unbind      Unbind a process from the service network
-  unexpose    Unexpose a process previously exposed to the service network
-  unforward   Stop forwarding an address to the service network
+  bind            Bind a process to the service network
+  delete          Stop the gateway instance and remove the definition
+  export-config   Export the configuration for a gateway definition
+  expose          Expose a process to the service network (ensure gateway and cluster service)
+  forward         Forward an address to the service network
+  generate-bundle Generate an installation bundle using a gateway config file
+  init            Initialize a gateway to the service network
+  status          Report the status of the gateway(s) for the current skupper site
+  unbind          Unbind a process from the service network
+  unexpose        Unexpose a process previously exposed to the service network
+  unforward       Stop forwarding an address to the service network
 
 Flags:
   -h, --help   help for gateway
@@ -490,12 +500,13 @@ Use "skupper gateway [command] --help" for more information about a command.
 Bind a process to the service network
 
 Usage:
-  skupper gateway bind <address> <host> <port> [flags]
+  skupper gateway bind <address> <host> <port...> [flags]
 
 Flags:
-  -h, --help              help for bind
-      --name string       The name of the gateway to bind service
-      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
+      --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
+      --event-channel      If specified, this service will be a channel for multicast events.
+  -h, --help               help for bind
+      --name string        The name of the gateway to bind service
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -522,25 +533,25 @@ Global Flags:
   -n, --namespace string    The Kubernetes namespace to use
 ----
 // end::gatewaydelete[]
-[id=gatewaydownload]
-== The skupper 'gateway download' option
-// tag::gatewaydownload[]
+[id=gatewayexport-config]
+== The skupper 'gateway export-config' option
+// tag::gatewayexport-config[]
 ----
-Download a gateway definition to a directory
+Export the configuration for a gateway definition
 
 Usage:
-  skupper gateway download <output-path> [flags]
+  skupper gateway export-config <export-gateway-name> <output-path> [flags]
 
 Flags:
-  -h, --help          help for download
-      --name string   The name of gateway definition to download
+  -h, --help          help for export-config
+      --name string   The name of target gateway definition to export
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
       --kubeconfig string   Path to the kubeconfig file to use
   -n, --namespace string    The Kubernetes namespace to use
 ----
-// end::gatewaydownload[]
+// end::gatewayexport-config[]
 [id=gatewayexpose]
 == The skupper 'gateway expose' option
 // tag::gatewayexpose[]
@@ -548,12 +559,15 @@ Global Flags:
 Expose a process to the service network (ensure gateway and cluster service)
 
 Usage:
-  skupper gateway expose <address> <host> <port> [flags]
+  skupper gateway expose <address> <host> <port...> [flags]
 
 Flags:
-  -h, --help              help for expose
-      --name string       The name of external service to create. Defaults to service address value
-      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
+      --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
+      --event-channel      If specified, this service will be a channel for multicast events.
+  -h, --help               help for expose
+      --name string        The name of external service to create. Defaults to service address value
+      --protocol string    The protocol to gateway (tcp, http or http2). (default "tcp")
+      --type string        The gateway type one of: 'service', 'docker', 'podman' (default "service")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -568,15 +582,15 @@ Global Flags:
 Forward an address to the service network
 
 Usage:
-  skupper gateway forward <address> <port> [flags]
+  skupper gateway forward <address> <port...> [flags]
 
 Flags:
       --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
       --event-channel      If specified, this service will be a channel for multicast events.
   -h, --help               help for forward
       --loopback           Forward from loopback only
-      --mapping string     The mapping in use for this service address (currently one of tcp or http) (default "tcp")
       --name string        The name of the gateway to service forward
+      --protocol string    The mapping in use for this service address (currently one of tcp, http or http2) (default "tcp")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -594,9 +608,10 @@ Usage:
   skupper gateway init [flags]
 
 Flags:
-      --downloadonly   Gateway definition to be downloaded only (e.g. will not be started)
-  -h, --help           help for init
-      --name string    The name of the gateway definition
+      --config string   The gateway config file to use for initialization
+  -h, --help            help for init
+      --name string     The name of the gateway definition
+      --type string     The gateway type one of: 'service', 'docker', 'podman' (default "service")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -608,7 +623,7 @@ Global Flags:
 == The skupper 'gateway status' option
 // tag::gatewaystatus[]
 ----
-Report the status of a gateway to the current skupper site
+Report the status of the gateway(s) for the current skupper site
 
 Usage:
   skupper gateway status <gateway-name> [flags]
@@ -632,9 +647,8 @@ Usage:
   skupper gateway unbind <address> [flags]
 
 Flags:
-  -h, --help              help for unbind
-      --name string       The name of the gateway to unbind service
-      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
+  -h, --help          help for unbind
+      --name string   The name of the gateway to unbind service
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -652,9 +666,9 @@ Usage:
   skupper gateway unexpose <address> [flags]
 
 Flags:
-      --delete-if-last   Delete the gateway if no services remain (default true)
-  -h, --help             help for unexpose
-      --name string      The name of the service process to unexpose
+      --delete-last   Delete the gateway if no services remain (default true)
+  -h, --help          help for unexpose
+      --name string   The name of the service process to unexpose
 
 Global Flags:
   -c, --context string      The kubeconfig context to use

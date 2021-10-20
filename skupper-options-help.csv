@@ -22,7 +22,7 @@ version ,Report the version of the Skupper CLI and services
 gateway, Manage skupper gateway definitions
 gateway bind, Bind a service process via gateway to a skupper service
 gateway delete, Remove the gateway definition and stop local instance if running
-gateway download, Download a gateway definition
+gateway export-config, Export a gateway definition
 gateway expose, Expose a service process via gateway through a skupper address
 gateway forward, Forward a service address via gateway to the skupper network
 gateway init, Initialize a gateway to link to the skupper network
