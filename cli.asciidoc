@@ -391,7 +391,7 @@ Global Flags:
 == The skupper 'update' option
 // tag::update[]
 ----
-Update the skupper site to e432c30-modified
+Update the skupper site to 0.8.0
 
 Usage:
   skupper update [flags]
