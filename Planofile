@@ -1,0 +1,13 @@
+@command
+def fixlinks(app):
+    """
+    fix links in cli files.
+    """
+    files = (find('./', 'skupper*.md'))
+    for file in files:
+        print(file)
+        content=read(file)
+        content = replace(content, "\((.*).md\)", "(\\1)",0)
+        write(file,content)
+
+
