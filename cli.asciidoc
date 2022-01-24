@@ -16,8 +16,8 @@ Flags:
       --console-auth string                  Authentication mode for console(s). One of: 'openshift', 'internal', 'unsecured'
       --console-user string                  Skupper console user. Valid only when --console-auth=internal
       --console-password string              Skupper console user. Valid only when --console-auth=internal
-      --ingress string                       Setup Skupper ingress to one of: [loadbalancer|route|nodeport|nginx-ingress-v1|none]. If not specified route is used when available, otherwise loadbalancer is used.
-      --console-ingress string               Determines if/how console is exposed outside cluster. If not specified uses value of --ingress. One of: [loadbalancer|route|nodeport|nginx-ingress-v1|none].
+      --ingress string                       Setup Skupper ingress to one of: [route|loadbalancer|nodeport|nginx-ingress-v1|contour-http-proxy|none]. If not specified route is used when available, otherwise loadbalancer is used.
+      --console-ingress string               Determines if/how console is exposed outside cluster. If not specified uses value of --ingress. One of: [route|loadbalancer|nodeport|nginx-ingress-v1|contour-http-proxy|none].
       --ingress-host string                  Hostname by which the ingress proxy can be reached
       --router-mode string                   Skupper router-mode (default "interior")
       --annotations strings                  Annotations to add to skupper pods
@@ -26,6 +26,7 @@ Flags:
       --enable-router-console                Enable router console
       --router-logging string                Logging settings for router (e.g. trace,debug,info,notice,warning,error)
       --router-debug-mode string             Enable debug mode for router ('valgrind' or 'gdb' are valid values)
+      --routers int                          Number of router replicas to start
       --router-cpu string                    CPU request for router pods
       --router-memory string                 Memory request for router pods
       --router-cpu-limit string              CPU limit for router pods
@@ -391,7 +392,7 @@ Global Flags:
 == The skupper 'update' option
 // tag::update[]
 ----
-Update the skupper site to 0.8.0
+Update the skupper site to 1fb73f8
 
 Usage:
   skupper update [flags]
@@ -506,7 +507,6 @@ Flags:
       --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
       --event-channel      If specified, this service will be a channel for multicast events.
   -h, --help               help for bind
-      --name string        The name of the gateway to bind service
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -524,8 +524,7 @@ Usage:
   skupper gateway delete [flags]
 
 Flags:
-  -h, --help          help for delete
-      --name string   The name of gateway definition to remove
+  -h, --help   help for delete
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -543,8 +542,7 @@ Usage:
   skupper gateway export-config <export-gateway-name> <output-path> [flags]
 
 Flags:
-  -h, --help          help for export-config
-      --name string   The name of target gateway definition to export
+  -h, --help   help for export-config
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -565,7 +563,6 @@ Flags:
       --aggregate string   The aggregation strategy to use. One of 'json' or 'multipart'. If specified requests to this service will be sent to all registered implementations and the responses aggregated.
       --event-channel      If specified, this service will be a channel for multicast events.
   -h, --help               help for expose
-      --name string        The name of external service to create. Defaults to service address value
       --protocol string    The protocol to gateway (tcp, http or http2). (default "tcp")
       --type string        The gateway type one of: 'service', 'docker', 'podman' (default "service")
 
@@ -589,8 +586,6 @@ Flags:
       --event-channel      If specified, this service will be a channel for multicast events.
   -h, --help               help for forward
       --loopback           Forward from loopback only
-      --name string        The name of the gateway to service forward
-      --protocol string    The mapping in use for this service address (currently one of tcp, http or http2) (default "tcp")
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -610,7 +605,6 @@ Usage:
 Flags:
       --config string   The gateway config file to use for initialization
   -h, --help            help for init
-      --name string     The name of the gateway definition
       --type string     The gateway type one of: 'service', 'docker', 'podman' (default "service")
 
 Global Flags:
@@ -647,8 +641,7 @@ Usage:
   skupper gateway unbind <address> [flags]
 
 Flags:
-  -h, --help          help for unbind
-      --name string   The name of the gateway to unbind service
+  -h, --help   help for unbind
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -668,7 +661,6 @@ Usage:
 Flags:
       --delete-last   Delete the gateway if no services remain (default true)
   -h, --help          help for unexpose
-      --name string   The name of the service process to unexpose
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
@@ -686,9 +678,7 @@ Usage:
   skupper gateway unforward <address> [flags]
 
 Flags:
-  -h, --help              help for unforward
-      --name string       The name of the gateway to disable service forward
-      --protocol string   The protocol to gateway (tcp, http or http2). (default "tcp")
+  -h, --help   help for unforward
 
 Global Flags:
   -c, --context string      The kubeconfig context to use
